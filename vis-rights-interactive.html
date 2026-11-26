@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direitos humanos no mundo</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb;
+    --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+    --grid: #e1e0d9; --axis: #c3c2b7; --rest: #c9c7bf;
+    --down: #e34948; --up: #2a78d6;
+    --border: rgba(11, 11, 11, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19;
+      --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+      --grid: #2c2c2a; --axis: #383835; --rest: #4a4a46;
+      --down: #e66767; --up: #3987e5;
+      --border: rgba(255, 255, 255, 0.10);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --rest: #4a4a46;
+    --down: #e66767; --up: #3987e5;
+    --border: rgba(255, 255, 255, 0.10);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 6px; text-wrap: balance; }
+  .lede { color: var(--ink-2); margin: 0 0 18px; max-width: 62ch; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 12px 8px; position: relative;
+  }
+  .key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.85rem; color: var(--ink-2); margin: 0 4px 8px; }
+  .key > span { display: inline-flex; align-items: center; gap: 6px; }
+  .key b { font-weight: inherit; }
+  .key i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+  svg { display: block; width: 100%; height: auto; touch-action: none; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .zero { stroke: var(--axis); stroke-width: 1.5; }
+  .tick { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .axis-title { fill: var(--ink-2); font-size: 12px; }
+  .line { fill: none; stroke: var(--rest); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+  .line.active { stroke-width: 3; }
+  .line.active.down { stroke: var(--down); }
+  .line.active.up { stroke: var(--up); }
+  svg.hovering .line:not(.active) { opacity: 0.55; }
+  .marker { stroke: var(--surface); stroke-width: 2; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); white-space: nowrap; opacity: 0;
+  }
+  .tip.show { opacity: 1; }
+  .tip strong { display: block; font-size: 0.92rem; margin-bottom: 2px; }
+  .tip .row { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .tip .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .hint { color: var(--muted); font-size: 0.8rem; margin: 6px 4px 0; }
+  details { margin-top: 20px; }
+  summary { cursor: pointer; color: var(--ink-2); }
+  table { border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; width: 100%; max-width: 560px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .source { color: var(--muted); font-size: 0.78rem; margin-top: 20px; max-width: 80ch; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Como 23 direitos humanos mudaram no mundo, 2007–2022</h1>
+  <p class="lede">Média de ~190 países, como variação em relação a <span id="baseline"></span>
+    (média móvel dos 3 anos anteriores). Passe o cursor sobre as linhas para ver cada direito:
+    em vermelho os que pioraram, em azul os que melhoraram.</p>
+
+  <div class="card" id="card">
+    <div class="key" aria-hidden="true">
+      <span><i style="background: var(--down)"></i><span>Piorou desde <b class="base"></b></span></span>
+      <span><i style="background: var(--up)"></i><span>Melhorou desde <b class="base"></b></span></span>
+      <span><i style="background: var(--rest)"></i><span>Demais direitos</span></span>
+    </div>
+    <svg id="chart" role="img"
+         aria-label="Gráfico de linhas: variação de 23 direitos humanos entre 2007 e 2022"></svg>
+    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    <p class="hint">Variação em pontos (% da melhor avaliação possível). No celular, toque e arraste.</p>
+  </div>
+
+  <details>
+    <summary>Ver os valores em tabela</summary>
+    <table id="table">
+      <thead><tr><th>Direito</th><th class="num">Variação em 2022 (pontos)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+
+  <p class="source">Fonte: CIRIGHTS v3.12.10.24. Cada direito é pontuado de 0–2 ou 0–3 e convertido em % do
+    máximo antes da média entre países. Tráfico de pessoas excluído (sem dados após 2020).</p>
+</main>
+
+<script>
+const DATA = {"years": [2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022], "series": [{"name": "Proteção contra desaparecimentos", "values": [0.0, -0.15, -0.28, -0.87, -2.71, -2.93, -2.71, -3.19, -4.22, -4.22, -2.25, -2.37, -3.14, -5.19, -6.7, -7.12]}, {"name": "Proteção contra execuções extrajudiciais", "values": [-0.0, -0.29, 0.29, 1.3, 0.56, 0.67, 0.78, -0.27, -2.06, -1.51, 1.14, 2.53, 2.5, 0.7, 1.1, -1.63]}, {"name": "Proteção contra prisão política", "values": [0.0, -0.98, -1.43, -2.14, -1.75, 1.47, 4.51, 6.46, 4.07, 1.76, 0.05, 4.15, 5.69, 7.82, 7.4, 6.89]}, {"name": "Proteção contra tortura", "values": [-0.0, -0.5, 0.13, 0.24, -0.49, 0.07, 2.17, 3.3, 2.96, 4.93, 9.88, 13.82, 11.94, 7.41, 4.5, 7.66]}, {"name": "Liberdade de reunião e associação", "values": [0.0, -4.3, -8.14, -9.55, -6.87, -4.3, -3.91, -4.35, -5.6, -8.18, -7.84, -7.88, -3.77, -3.94, -4.2, -7.45]}, {"name": "Liberdade de circulação internacional", "values": [0.0, 0.39, 1.22, 1.87, 2.13, 2.56, 3.07, 3.37, 3.42, 4.42, 3.13, 4.81, 4.82, 5.34, -1.06, -4.08]}, {"name": "Liberdade de circulação interna", "values": [0.0, -0.83, -2.01, -2.22, -1.87, -0.66, 0.37, 0.59, 0.73, 0.73, 2.47, 3.57, 2.26, -1.37, -7.87, -9.6]}, {"name": "Liberdade de expressão", "values": [-0.0, -2.44, -5.22, -6.17, -4.41, -1.98, 0.28, 0.03, -2.15, -7.48, -8.45, -5.32, 1.33, 2.74, 3.16, 2.0]}, {"name": "Autodeterminação eleitoral", "values": [0.0, -6.83, -11.73, -14.01, -9.06, -6.24, -4.55, -4.91, -5.89, -4.69, -4.83, -2.82, -6.91, -7.79, -12.52, -10.94]}, {"name": "Liberdade religiosa", "values": [0.0, 3.66, 3.54, 2.99, 1.9, 1.5, 2.49, 1.26, -1.75, -6.82, -8.87, -12.92, -12.47, -13.17, -9.82, -10.43]}, {"name": "Independência judicial", "values": [0.0, -2.71, -3.49, -4.87, -4.86, -3.72, -2.93, -3.27, -3.79, -6.05, -2.46, -1.95, -0.6, -3.85, -4.95, -5.14]}, {"name": "Direito a julgamento justo", "values": [0.0, 0.6, 0.48, -1.84, -1.14, -4.09, -2.47, -0.92, 3.8, 8.1, 11.21, 10.89, 6.99, 2.73, 2.3, 1.28]}, {"name": "Liberdade para ONGs de direitos humanos", "values": [0.0, -1.01, 0.05, 0.99, 2.24, 2.48, 3.13, 3.13, 2.84, 1.81, 1.47, 1.64, 2.5, 2.79, 3.49, 4.7]}, {"name": "Direitos sindicais", "values": [0.0, -1.4, -2.44, -4.17, -4.6, -5.54, -6.04, -7.17, -7.43, -6.4, -3.65, -3.9, -6.67, -13.98, -16.31, -18.73]}, {"name": "Negociação coletiva", "values": [0.0, -1.63, -3.02, -5.25, -4.96, -5.35, -6.7, -8.01, -6.47, -2.87, -1.98, -4.57, -9.17, -9.6, -11.68, -13.92]}, {"name": "Limites à jornada de trabalho", "values": [0.0, 1.48, 0.61, 0.09, -3.01, -10.14, -14.61, -22.82, -20.61, -24.48, -18.24, -22.47, -21.31, -18.14, -13.86, -12.33]}, {"name": "Proteção contra trabalho forçado", "values": [0.0, -1.56, -4.16, -2.78, -0.96, -2.65, -0.77, -1.28, -0.62, -0.19, -3.45, -3.88, -9.82, -7.24, -4.72, -8.83]}, {"name": "Proteção contra trabalho infantil", "values": [0.0, 1.25, 3.68, 2.22, 2.33, 1.66, 2.87, 2.6, -1.89, -4.73, -4.37, -5.84, -4.05, -10.41, -6.32, -11.18]}, {"name": "Salário mínimo", "values": [0.0, -0.48, -0.22, -0.45, 2.0, 3.94, 8.17, 4.02, 4.0, -2.52, 0.69, -3.54, 4.28, 2.99, 7.08, 2.61]}, {"name": "Saúde e segurança no trabalho", "values": [0.0, -0.65, -0.91, 0.58, 2.43, -4.05, -1.28, -1.47, 4.6, 1.08, -3.8, -4.23, -4.77, 6.08, 4.77, 7.02]}, {"name": "Direitos econômicos das mulheres", "values": [-0.0, -1.24, 0.14, -0.93, 0.25, 0.33, -0.35, -0.31, -0.31, -4.09, -4.99, -8.94, -5.58, -3.24, 0.27, -0.76]}, {"name": "Direitos políticos das mulheres", "values": [0.0, 1.58, 2.05, 2.63, 2.15, 3.41, 4.39, 5.07, 4.33, 4.63, 4.41, 5.84, 6.11, 6.68, 4.6, 1.98]}, {"name": "Direitos sociais das mulheres", "values": [0.0, 0.14, -0.06, -0.36, -0.36, -0.33, -0.53, -2.37, -2.89, -3.21, 1.5, 4.6, 7.02, 5.64, 4.0, 3.07]}], "baseline": "2005–07"};
+
+let W, H, M, lines, marker, active = null;
+const svg = document.getElementById("chart");
+const tip = document.getElementById("tip");
+const card = document.getElementById("card");
+const NS = "http://www.w3.org/2000/svg";
+const fmt = (v, digits = 1) =>
+  (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+document.getElementById("baseline").textContent = DATA.baseline;
+document.querySelectorAll(".base").forEach(el => (el.textContent = DATA.baseline));
+
+const years = DATA.years;
+const all = DATA.series.flatMap(s => s.values);
+const lo = Math.floor(Math.min(...all) / 5) * 5, hi = Math.ceil(Math.max(...all) / 5) * 5;
+const x = y => M.left + (y - years[0]) / (years.at(-1) - years[0]) * (W - M.left - M.right);
+const yv = v => M.top + (hi - v) / (hi - lo) * (H - M.top - M.bottom);
+
+function el(tag, attrs, parent = svg) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  parent.appendChild(node);
+  return node;
+}
+
+// draws the chart at the SVG's real pixel size, so text stays legible on small screens
+function render() {
+  W = svg.clientWidth;
+  const narrow = W < 600;
+  H = Math.round(narrow ? W * 1.05 : W * 0.52);
+  M = { top: 12, right: narrow ? 12 : 24, bottom: 40, left: narrow ? 44 : 64 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("height", H);
+  svg.replaceChildren();
+  active = null;
+
+  // grid, zero line, ticks
+  for (let v = lo; v <= hi; v += 5) {
+    el("line", { x1: M.left, x2: W - M.right, y1: yv(v), y2: yv(v), class: v === 0 ? "zero" : "gridline" });
+    el("text", { x: M.left - 10, y: yv(v) + 4, "text-anchor": "end", class: "tick" }).textContent = v === 0 ? "0" : fmt(v, 0);
+  }
+  for (let y = years[0]; y <= years.at(-1); y += 3) {
+    el("text", { x: x(y), y: H - M.bottom + 22, "text-anchor": "middle", class: "tick" }).textContent = y;
+  }
+  const yTitle = el("text", { class: "axis-title", "text-anchor": "middle",
+    transform: `translate(14 ${(M.top + H - M.bottom) / 2}) rotate(-90)` });
+  yTitle.textContent = "Variação desde " + DATA.baseline + " (pontos)";
+
+  // one path per right; precompute pixel points for hit testing
+  lines = DATA.series.map(s => {
+    const pts = s.values.map((v, i) => [x(years[i]), yv(v)]);
+    const end = s.values.at(-1);
+    const path = el("path", { d: "M" + pts.map(p => p.join(",")).join("L"), class: "line " + (end < 0 ? "down" : "up") });
+    return { ...s, pts, end, path };
+  });
+  marker = el("circle", { r: 5, class: "marker", visibility: "hidden" });
+}
+render();
+new ResizeObserver(() => { if (svg.clientWidth !== W) { clear(); render(); } }).observe(svg);
+
+// distance from a point to a segment, in pixels
+function segDist(px, py, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+}
+
+function clear() {
+  if (active) active.path.classList.remove("active");
+  active = null;
+  svg.classList.remove("hovering");
+  marker.setAttribute("visibility", "hidden");
+  tip.classList.remove("show");
+}
+
+function onMove(evt) {
+  const box = svg.getBoundingClientRect();
+  const px = (evt.clientX - box.left) * W / box.width;
+  const py = (evt.clientY - box.top) * H / box.height;
+  if (px < M.left - 10 || px > W - M.right + 10) return clear();
+
+  let best = null, bestD = Infinity;
+  for (const line of lines) {
+    for (let i = 1; i < line.pts.length; i++) {
+      const d = segDist(px, py, line.pts[i - 1], line.pts[i]);
+      if (d < bestD) { bestD = d; best = line; }
+    }
+  }
+  if (bestD > 28) return clear();  // generous hit area, but not the whole plot
+
+  if (best !== active) {
+    if (active) active.path.classList.remove("active");
+    active = best;
+    best.path.classList.add("active");
+    svg.appendChild(best.path);  // draw on top
+    svg.appendChild(marker);
+  }
+  svg.classList.add("hovering");
+
+  const i = Math.max(0, Math.min(years.length - 1,
+    Math.round((px - M.left) / (W - M.left - M.right) * (years.length - 1))));
+  const color = best.end < 0 ? "var(--down)" : "var(--up)";
+  marker.setAttribute("cx", best.pts[i][0]);
+  marker.setAttribute("cy", best.pts[i][1]);
+  marker.setAttribute("fill", color);
+  marker.setAttribute("visibility", "visible");
+
+  tip.innerHTML = `<strong><span class="swatch" style="background:${color}"></span>${best.name}</strong>` +
+    `<div class="row">${years[i]}: ${fmt(best.values[i])} pontos</div>` +
+    `<div class="row">2022: ${fmt(best.end)} pontos (${best.end < 0 ? "piorou" : "melhorou"})</div>`;
+  tip.classList.add("show");
+
+  const cardBox = card.getBoundingClientRect();
+  let left = evt.clientX - cardBox.left + 14, top = evt.clientY - cardBox.top + 14;
+  if (left + tip.offsetWidth > cardBox.width - 8) left = evt.clientX - cardBox.left - tip.offsetWidth - 14;
+  if (top + tip.offsetHeight > cardBox.height - 8) top = evt.clientY - cardBox.top - tip.offsetHeight - 14;
+  tip.style.left = Math.max(8, left) + "px";
+  tip.style.top = Math.max(8, top) + "px";
+}
+
+svg.addEventListener("pointermove", onMove);
+svg.addEventListener("pointerdown", onMove);
+svg.addEventListener("pointerleave", clear);
+
+// table view, sorted from worst to best
+const tbody = document.querySelector("#table tbody");
+for (const line of [...lines].sort((a, b) => a.end - b.end)) {
+  const row = tbody.insertRow();
+  row.insertCell().textContent = line.name;
+  const cell = row.insertCell();
+  cell.className = "num";
+  cell.textContent = fmt(line.end);
+}
+</script>
+</body>
+</html>
