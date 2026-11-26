@@ -38,8 +38,8 @@
 > - Insira aqui uma imagem da visualização criada por você. Troque `imagem-da-visualizacao.png` pelo caminho correto do arquivo no repositório.
 > - Se você criou alguma visualização interativa, então descreva aqui como acessá-la. Por exemplo, se for uma página HTML, coloque o link, ou se for uma visualização 3D, descreva como compilar e executar o código.
 
-A visualização interativa é um arquivo html "self-contained". É preciso apenas abrir o arquivo em um navegador.
-![Visualização interativa](vis-rights-interactive.html)
+A visualização interativa é um arquivo html "self-contained". É preciso apenas abrir o arquivo em um navegador:
+`vis-rights-interactive.html`
 
 ![Visualização resultante](vis-rights-lines.png)
 
